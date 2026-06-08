@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tic Tac Toe </title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<h1>Tic Tac Toe</h1>
+
+<div id="board"></div>
+
+<h2 id="status"></h2>
+
+
+<select id="difficulty">
+    <option value="easy">Easy</option>
+    <option value="medium">Medium</option>
+    <option value="hard" selected>Hard</option>
+</select>
+
+<button onclick="resetGame()">Restart</button>
+
+<script>
+
+let board = [
+    ["","",""],
+    ["","",""],
+    ["","",""]
+];
+
+const boardDiv = document.getElementById("board");
+const statusDiv = document.getElementById("status");
+
+function renderBoard() {
+
+    boardDiv.innerHTML = "";
+
+    for(let r=0;r<3;r++){
+
+        for(let c=0;c<3;c++){
+
+            const cell = document.createElement("div");
+
+            cell.classList.add("cell");
+
+            cell.innerText = board[r][c];
+
+            cell.onclick = () => humanMove(r,c);
+
+            boardDiv.appendChild(cell);
+        }
+    }
+}
+
+async function humanMove(r,c){
+
+    if(board[r][c] !== "")
+        return;
+
+    board[r][c] = "X";
+
+    renderBoard();
+
+    const difficulty = document.getElementById('difficulty').value;
+
+    const response = await fetch("/move",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({board, difficulty})
+    });
+
+    const data = await response.json();
+
+    board = data.board;
+
+    renderBoard();
+
+    if(data.winner){
+        statusDiv.innerText = data.winner + " Wins!";
+        if(data.winner === "X") {
+            statusDiv.className = "winner-x";
+        } else {
+            statusDiv.className = "winner-o";
+        }
+    }
+    else if(data.draw){
+        statusDiv.innerText = "Draw!";
+        statusDiv.className = "";
+    }
+}
+
+function resetGame(){
+
+    board = [
+        ["","",""],
+        ["","",""],
+        ["","",""]
+    ];
+
+    statusDiv.innerText = "";
+    statusDiv.className = "";
+
+    renderBoard();
+}
+
+renderBoard();
+
+</script>
+
+</body>
+</html>
